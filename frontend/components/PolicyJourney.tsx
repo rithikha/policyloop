@@ -39,7 +39,8 @@ function blueskyLink(item: FeedItem) {
   if (item.url?.startsWith("https://bsky.app/")) return item.url;
   const uri = item.postUri || item.uri || "";
   // A verifiable at:// URI is surfaced even when the mirror does not include a public web URL.
-  return uri.startsWith("at://") ? uri : undefined;
+  const match = /^at:\/\/([^/]+)\/app\.bsky\.feed\.post\/([^/]+)$/.exec(uri);
+  return match ? "https://bsky.app/profile/" + encodeURIComponent(match[1]) + "/post/" + encodeURIComponent(match[2]) : undefined;
 }
 
 export function PolicyJourney({ ledger }: { ledger: Ledger | null }) {
@@ -148,7 +149,7 @@ export function PolicyJourney({ ledger }: { ledger: Ledger | null }) {
       <section className="journey-feed">
         <div className="journey-feed-heading"><div><p className="journey-kicker">PUBLIC EVIDENCE TRAIL</p><h2>Bluesky / ATProto pins</h2><p>Mirrored publication, attestation and revocation events, connected back to proof IDs.</p></div><button className="journey-textbutton" onClick={() => setShowAll(value => !value)}>{showAll ? "Selected proof only" : "View all pins"} ↗</button></div>
         {feedStatus !== "ready" ? <div className="journey-empty">{feedStatus === "unconfigured" ? "Set NEXT_PUBLIC_FIREHOSE_VIEW_URL to display mirrored events. No pins are invented or substituted." : feedStatus === "error" ? "The public mirror could not be reached. Check the firehose-view service." : "Loading public mirror…"}</div> : displayedFeed.length === 0 ? <div className="journey-empty">{showAll ? "No mirrored events found." : "No Bluesky / ATProto events match this proof. Select “View all pins” to inspect the complete mirror."}</div> :
-        <div className="journey-pin-grid">{displayedFeed.map(item => <article className="journey-pin" key={item.id}><span className="journey-pin-type">{(item.type || "event").toUpperCase()}</span><h3>{item.summary || "Published verification event"}</h3><small>PROOF</small><code>{short(item.proofId)}</code><div className="journey-pin-meta">{item.actor || "Unknown publisher"} · {item.timestamp ? date(new Date(item.timestamp > 1e12 ? item.timestamp : item.timestamp * 1000).toISOString()) : "No date"}</div><div className="journey-pin-links">{item.proofId ? <a href={"/proof/" + encodeURIComponent(item.proofId)}>Verify proof ↗</a> : null}{blueskyLink(item) ? <a href={blueskyLink(item)} target="_blank" rel="noreferrer">Open ATProto record ↗</a> : <span>No public post URL in feed</span>}</div></article>)}</div>}
+        <div className="journey-pin-grid">{displayedFeed.map(item => <article className="journey-pin" key={item.id}><span className="journey-pin-type">{(item.type || "event").toUpperCase()}</span><h3>{item.summary || "Published verification event"}</h3><small>PROOF</small><code>{short(item.proofId)}</code><div className="journey-pin-meta">{item.actor || "Unknown publisher"} · {item.timestamp ? date(new Date(item.timestamp > 1e12 ? item.timestamp : item.timestamp * 1000).toISOString()) : "No date"}</div><div className="journey-pin-links">{item.proofId ? <a href={"/proof/" + encodeURIComponent(item.proofId)}>Verify proof ↗</a> : null}{blueskyLink(item) ? <a href={blueskyLink(item)} target="_blank" rel="noreferrer">Open Bluesky post ↗</a> : <span>No public post URL in feed</span>}</div></article>)}</div>}
       </section>
       <div className="journey-footer"><span>CITYOS / TAIPEI AIR QUALITY</span><span>Evidence → Rules → Decisions → Money → Accountability</span><a href="https://github.com/rithikha/policyloop" target="_blank" rel="noreferrer">SOURCE CODE ↗</a></div>
     </div>
