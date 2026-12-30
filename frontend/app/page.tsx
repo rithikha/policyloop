@@ -2,45 +2,42 @@ import { PublishForm } from "../components/PublishForm";
 import { ProofExplorer } from "../components/ProofExplorer";
 import { AttestationPanel } from "../components/AttestationPanel";
 import { VerifyTool } from "../components/VerifyTool";
-import { FeedWidget } from "../components/FeedWidget";
 import { AppShell } from "../components/AppShell";
 import { EnvironmentGuard } from "../components/EnvironmentGuard";
 import { IngestStatusCard } from "../components/IngestStatusCard";
 import { IngestDatasetCard } from "../components/IngestDatasetCard";
 import { ProgramAutomationCard } from "../components/ProgramAutomationCard";
 import { PolicyLedgerCard } from "../components/PolicyLedgerCard";
-import Link from "next/link";
+import { PolicyJourney } from "../components/PolicyJourney";
+import { readLedger } from "../lib/server-data";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const ledger = await readLedger();
   return (
     <AppShell>
-      <EnvironmentGuard>
-        <div className="page-grid">
-          <IngestStatusCard />
-          <IngestDatasetCard />
-          <PublishForm />
-          <ProgramAutomationCard />
-          <ProofExplorer />
-          <AttestationPanel />
-          <VerifyTool />
-          <FeedWidget />
-          <PolicyLedgerCard />
-          <section className="card">
-            <header className="card-header">
-              <h2>Documentation & Next Steps</h2>
-            </header>
-            <ul className="next-steps">
-              <li>
-                Verify proofs for other stations or downstream policy tooling via the <Link href="/verify">standalone verify tool</Link>.
-              </li>
-              <li>
-                Inspect per-proof history and attestations inside the <Link href="/proof">proof explorer</Link>.
-              </li>
-              <li>Keep the ATProto mirror and /verify API healthy—both surface trust to external policy teams.</li>
-            </ul>
-          </section>
+      <PolicyJourney ledger={ledger} />
+      <div className="journey-existing">
+        <div>
+          <h2 className="journey-existing-heading">Publisher & auditor workspace</h2>
+          <p className="journey-existing-description">
+            Advanced tools for importing datasets, publishing proofs, attesting,
+            verifying, evaluating policy modules, and inspecting the exported ledger.
+            These tools keep their original network and wallet behavior.
+          </p>
         </div>
-      </EnvironmentGuard>
+        <EnvironmentGuard>
+          <div className="page-grid">
+            <IngestStatusCard />
+            <IngestDatasetCard />
+            <PublishForm />
+            <ProgramAutomationCard />
+            <ProofExplorer />
+            <AttestationPanel />
+            <VerifyTool />
+            <PolicyLedgerCard />
+          </div>
+        </EnvironmentGuard>
+      </div>
     </AppShell>
   );
 }
